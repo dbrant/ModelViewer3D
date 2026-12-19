@@ -1,11 +1,10 @@
 [versions]
-activityKtx = "1.13.0"
+activityKtx = "1.13.1"
 appcompat = "1.8.0"
-coreKtx = "1.19.1"
+coreKtx = "1.20.0"
 espressoCore = "3.7.0"
-fragmentKtx = "1.9.1"
+fragmentKtx = "1.9.2"
 gradle = "9.5.3"
-gradleToolchainsFoojayResolverConvention = "1.0.0"
 junit = "4.13.2"
 kotlin = "2.5.0"
 material = "1.14.0"
@@ -25,6 +24,3 @@ kotlin-stdlib-jdk8 = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib-jdk
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 protobuf-gradle-plugin = { group = "com.google.protobuf", name = "protobuf-gradle-plugin", version.ref = "protobufGradlePlugin" }
-
-[plugins]
-gradle-toolchains-foojay-resolver-convention = { id = "org.gradle.toolchains.foojay-resolver-convention", version.ref = "gradleToolchainsFoojayResolverConvention" }
