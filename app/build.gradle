@@ -6,7 +6,7 @@ android {
     compileSdk = 37
     defaultConfig {
         applicationId "com.dmitrybrant.modelviewer"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 37
         versionCode = 29
         multiDexEnabled = true
@@ -17,12 +17,11 @@ android {
     }
     buildTypes {
         debug {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         release {
-            minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            optimization {
+                enable = true
+            }
         }
     }
     compileOptions {
