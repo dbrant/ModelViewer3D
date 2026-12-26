@@ -16,8 +16,6 @@ android {
         viewBinding true
     }
     buildTypes {
-        debug {
-        }
         release {
             optimization {
                 enable = true
