@@ -90,12 +90,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private val requestPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+    private val loadPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
         if (isGranted) {
-            beginOpenModel()
+            intent.data?.let { beginLoadModel(listOf(it)) }
         } else {
             Toast.makeText(this, R.string.read_permission_failed, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private val vrPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        // Without the permission, VR mode uses the default viewer.
+        startActivity(Intent(this, ModelCardboardActivity::class.java))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -131,8 +136,14 @@ class MainActivity : AppCompatActivity() {
 
         sampleModels = assets.list("")!!.filter { it.endsWith(".stl") }
 
-        if (intent.data != null && savedInstanceState == null) {
-            beginLoadModel(listOf(intent.data!!))
+        val uri = intent.data
+        if (uri != null && savedInstanceState == null) {
+            // Only files that are given by their paths need permission to be read.
+            if (uri.scheme == "file" && needsReadPermission()) {
+                loadPermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
+            } else {
+                beginLoadModel(listOf(uri))
+            }
         }
     }
 
@@ -162,7 +173,7 @@ class MainActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             R.id.menu_open_model -> {
-                checkReadPermissionThenOpen()
+                beginOpenModel()
                 true
             }
             R.id.menu_load_sample -> {
@@ -177,13 +188,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun checkReadPermissionThenOpen() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
-            (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED)) {
-            requestPermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
-        } else {
-            beginOpenModel()
-        }
+    /** Whether reading shared storage requires a permission that isn't granted yet. Since Android 10, the permission has no use here. */
+    private fun needsReadPermission(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
     }
 
     private fun beginOpenModel() {
@@ -323,6 +331,9 @@ class MainActivity : AppCompatActivity() {
     private fun startVrActivity() {
         if (ModelViewerApplication.currentModel == null) {
             Toast.makeText(this, R.string.view_vr_not_loaded, Toast.LENGTH_SHORT).show()
+        } else if (needsReadPermission()) {
+            // Before Android 10, the Cardboard SDK keeps the parameters of the user's viewer in shared storage.
+            vrPermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
         } else {
             startActivity(Intent(this, ModelCardboardActivity::class.java))
         }

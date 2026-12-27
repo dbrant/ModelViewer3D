@@ -5,7 +5,7 @@
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.VIBRATE"/>
 
     <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="true"/>
@@ -24,8 +24,7 @@
         android:supportsRtl="true"
         android:largeHeap="true"
         android:usesCleartextTraffic="true"
-        android:theme="@style/AppTheme"
-        tools:targetApi="m">
+        android:theme="@style/AppTheme">
 
         <activity android:name=".MainActivity"
             android:theme="@style/AppTheme.NoTitle"
