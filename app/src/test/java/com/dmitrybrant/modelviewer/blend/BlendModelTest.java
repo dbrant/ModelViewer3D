@@ -45,6 +45,8 @@ public class BlendModelTest {
         check(model, "Child", 2, 4.0000f, 28.0000f, 0.0000f, -4.0000f, 30.0000f, 0.0000f, -2.0000f);
         check(model, "Textured", 2, 1.0000f, 40.0000f, 0.0000f, -1.0000f, 41.0000f, 0.0000f, 0.0000f);
         check(model, "Instanced", 12, 6.0000f, 34.5000f, -0.5000f, -0.5000f, 35.5000f, 0.5000f, 0.5000f);
+        // Faces that are inside out are visible in Blender.
+        assertTrue(model.isDoubleSided());
         // Objects that aren't rendered aren't shown.
         assertEquals(9, model.getParts().size());
     }

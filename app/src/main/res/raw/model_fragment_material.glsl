@@ -33,7 +33,8 @@ void main()
     vec3 color = base.rgb;
     // Lighting: 0 = none (constant color), 1 = diffuse only, 2 = diffuse and specular
     if (u_Lighting > 0.5) {
-        vec3 normal = normalize(v_Normal);
+        // The back sides of triangles (which are only drawn for some models) face the other way.
+        vec3 normal = normalize(gl_FrontFacing ? v_Normal : -v_Normal);
         vec3 lightDir = normalize(u_LightPos);
         float diffuse = max(dot(lightDir, normal), 0.0);
         color *= ambient + (1.0 - ambient) * diffuse;

@@ -53,6 +53,8 @@ class BlendModel(inputStream: InputStream, resources: ModelResources? = null) : 
         texCoordBuffer = mesh.texCoords
         colorBuffer = mesh.colors
         indexBuffer = mesh.indices
+        // Blender shows both sides of faces, so models often have some that are inside out.
+        isDoubleSided = true
         indexCount = mesh.triangleCount * 3
         parts = mesh.parts.map { MeshPart(it.material, it.firstTriangle * 3, it.triangleCount * 3) }
     }

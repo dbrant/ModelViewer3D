@@ -65,6 +65,10 @@ open class MeshModel : Model() {
     var parts: List<MeshPart> = emptyList()
         protected set
 
+    /** Whether triangles are also visible from behind, where their vertices are in clockwise order. */
+    var isDoubleSided = false
+        protected set
+
     /** Whether the model has any surface properties besides its shape. */
     val hasMaterials get() = colorBuffer != null || parts.isNotEmpty()
 
@@ -194,6 +198,9 @@ open class MeshModel : Model() {
             return
         }
         GLES20.glUseProgram(glProgram)
+        if (isDoubleSided) {
+            GLES20.glDisable(GLES20.GL_CULL_FACE)
+        }
 
         val positionHandle = GLES20.glGetAttribLocation(glProgram, "a_Position")
         val normalHandle = GLES20.glGetAttribLocation(glProgram, "a_Normal")
@@ -250,6 +257,9 @@ open class MeshModel : Model() {
         }
         GLES20.glDisableVertexAttribArray(normalHandle)
         GLES20.glDisableVertexAttribArray(positionHandle)
+        if (isDoubleSided) {
+            GLES20.glEnable(GLES20.GL_CULL_FACE)
+        }
     }
 
     private fun isTransparent(material: Material) = when (material.alphaMode) {

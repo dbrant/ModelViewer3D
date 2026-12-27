@@ -13,10 +13,12 @@ Dmitry Brant, 2017
 */
 void main()
 {
+    // The back sides of triangles (which are only drawn for some models) face the other way.
+    vec3 normal = gl_FrontFacing ? v_Normal : -v_Normal;
     vec3 lightPosNorm = normalize(u_LightPos);
     vec3 cameraDir = normalize(-v_Position);
     vec3 halfDir = normalize(lightPosNorm + cameraDir);
-    float specular = pow(max(dot(halfDir, v_Normal), 0.0), specular_exp);
-    float diffuse = max(dot(lightPosNorm, v_Normal), 0.0);
+    float specular = pow(max(dot(halfDir, normal), 0.0), specular_exp);
+    float diffuse = max(dot(lightPosNorm, normal), 0.0);
     gl_FragColor = u_ambientColor * (1.0 - diffuse) + u_diffuseColor * (diffuse - specular) + u_specularColor * specular;
 }
