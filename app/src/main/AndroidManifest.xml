@@ -276,13 +276,16 @@
             </intent-filter>
         </activity>
 
+        <!-- VR mode needs landscape mode, which requires us to set the screenOrientation and
+         resizeableActivity attributes, which are deprecated otherwise. -->
         <activity
             android:name=".cardboard.ModelCardboardActivity"
             android:theme="@style/AppTheme.NoTitle"
             android:screenOrientation="landscape"
             android:configChanges="orientation|keyboardHidden|screenSize"
             android:resizeableActivity="false"
-            android:exported="true">
+            android:exported="true"
+            tools:ignore="DiscouragedApi,NonResizeableActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="com.google.intent.category.CARDBOARD" />
