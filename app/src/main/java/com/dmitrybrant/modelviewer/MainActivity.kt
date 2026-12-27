@@ -24,6 +24,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
+import com.dmitrybrant.modelviewer.blend.BlendModel
 import com.dmitrybrant.modelviewer.databinding.ActivityMainBinding
 import com.dmitrybrant.modelviewer.cardboard.ModelCardboardActivity
 import com.dmitrybrant.modelviewer.fbx.FbxModel
@@ -264,6 +265,9 @@ class MainActivity : AppCompatActivity() {
                                 fileName.lowercase(Locale.ROOT).endsWith(".glb") || fileName.lowercase(Locale.ROOT).endsWith(".gltf") -> {
                                     GltfModel(stream, resources)
                                 }
+                                fileName.lowercase(Locale.ROOT).endsWith(".blend") -> {
+                                    BlendModel(stream, resources)
+                                }
                                 else -> {
                                     // assume it's STL.
                                     StlModel(stream)
@@ -343,6 +347,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
-        private val MODEL_EXTENSIONS = listOf(".stl", ".obj", ".ply", ".vdb", ".3mf", ".fbx", ".glb", ".gltf")
+        private val MODEL_EXTENSIONS = listOf(".stl", ".obj", ".ply", ".vdb", ".3mf", ".fbx", ".glb", ".gltf", ".blend")
     }
 }

@@ -54,9 +54,10 @@
                 <data android:mimeType="application/vnd.ms-3mfdocument" />
                 <data android:mimeType="model/gltf-binary" />
                 <data android:mimeType="model/gltf+json" />
+                <data android:mimeType="application/x-blender" />
             </intent-filter>
 
-            <!-- Android doesn't know the MIME types of PLY, VDB, 3MF, and FBX files (nor, in some
+            <!-- Android doesn't know the MIME types of PLY, VDB, 3MF, FBX, and Blender files (nor, in some
                  versions, of glTF files), so file managers usually open them as
                  application/octet-stream. Instead, models are recognized by the extensions of their
                  names, whatever their MIME types, when their URIs contain their names (as when
@@ -114,6 +115,12 @@
                 <data android:pathPattern=".*\\..*\\..*\\.gltf" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.gltf" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.gltf" />
+                <data android:pathSuffix=".blend" />
+                <data android:pathPattern=".*\\.blend" />
+                <data android:pathPattern=".*\\..*\\.blend" />
+                <data android:pathPattern=".*\\..*\\..*\\.blend" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.blend" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.blend" />
                 <data android:pathSuffix=".STL" />
                 <data android:pathPattern=".*\\.STL" />
                 <data android:pathPattern=".*\\..*\\.STL" />
@@ -156,6 +163,12 @@
                 <data android:pathPattern=".*\\..*\\..*\\.GLTF" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.GLTF" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.GLTF" />
+                <data android:pathSuffix=".BLEND" />
+                <data android:pathPattern=".*\\.BLEND" />
+                <data android:pathPattern=".*\\..*\\.BLEND" />
+                <data android:pathPattern=".*\\..*\\..*\\.BLEND" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.BLEND" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.BLEND" />
             </intent-filter>
 
             <!-- The same, for files that are opened without a MIME type. -->
@@ -207,6 +220,12 @@
                 <data android:pathPattern=".*\\..*\\..*\\.gltf" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.gltf" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.gltf" />
+                <data android:pathSuffix=".blend" />
+                <data android:pathPattern=".*\\.blend" />
+                <data android:pathPattern=".*\\..*\\.blend" />
+                <data android:pathPattern=".*\\..*\\..*\\.blend" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.blend" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.blend" />
                 <data android:pathSuffix=".STL" />
                 <data android:pathPattern=".*\\.STL" />
                 <data android:pathPattern=".*\\..*\\.STL" />
@@ -249,6 +268,12 @@
                 <data android:pathPattern=".*\\..*\\..*\\.GLTF" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.GLTF" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.GLTF" />
+                <data android:pathSuffix=".BLEND" />
+                <data android:pathPattern=".*\\.BLEND" />
+                <data android:pathPattern=".*\\..*\\.BLEND" />
+                <data android:pathPattern=".*\\..*\\..*\\.BLEND" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.BLEND" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.BLEND" />
             </intent-filter>
         </activity>
 

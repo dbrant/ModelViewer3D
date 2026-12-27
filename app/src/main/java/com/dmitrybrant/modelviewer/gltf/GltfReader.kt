@@ -20,7 +20,6 @@ import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.cos
-import kotlin.math.pow
 import kotlin.math.sin
 
 /*
@@ -277,7 +276,7 @@ class GltfReader(private val data: ByteArray, private val resources: ModelResour
                 group.colors.add(when {
                     colors == null -> 1f
                     c == 3 -> if (colors.components == 4) colors.float(v, 3) else 1f
-                    else -> linearToSrgb(colors.float(v, c).toDouble()).toFloat()
+                    else -> Material.linearToSrgb(colors.float(v, c).toDouble()).toFloat()
                 })
             }
         }
@@ -426,28 +425,26 @@ class GltfReader(private val data: ByteArray, private val resources: ModelResour
         val baseColor: DoubleArray
         val textureInfo: Map<*, *>?
         // Highlights that are given by a texture (whose values aren't known here) are moderate ones.
-        material.specularColor = floatArrayOf(DEFAULT_SPECULAR, DEFAULT_SPECULAR, DEFAULT_SPECULAR)
-        material.shininess = DEFAULT_SHININESS
+        material.specularColor = floatArrayOf(Material.DEFAULT_SPECULAR, Material.DEFAULT_SPECULAR, Material.DEFAULT_SPECULAR)
+        material.shininess = Material.DEFAULT_SHININESS
         if (specularGlossiness != null) {
             baseColor = specularGlossiness.numbers("diffuseFactor")?.takeIf { it.size == 4 } ?: doubleArrayOf(1.0, 1.0, 1.0, 1.0)
             textureInfo = specularGlossiness.map("diffuseTexture")
             if (specularGlossiness.map("specularGlossinessTexture") == null) {
                 val specular = specularGlossiness.numbers("specularFactor")?.takeIf { it.size == 3 } ?: doubleArrayOf(1.0, 1.0, 1.0)
-                setHighlight(material, specular, 1 - (specularGlossiness.number("glossinessFactor") ?: 1.0))
+                material.setHighlight(specular, 1 - (specularGlossiness.number("glossinessFactor") ?: 1.0))
             }
         } else {
             baseColor = pbr?.numbers("baseColorFactor")?.takeIf { it.size == 4 } ?: doubleArrayOf(1.0, 1.0, 1.0, 1.0)
             textureInfo = pbr?.map("baseColorTexture")
             if (pbr?.map("metallicRoughnessTexture") == null) {
-                // Metals reflect their own color, and other materials reflect about 4% of light, of all colors.
                 val metallic = (pbr?.number("metallicFactor") ?: 1.0).coerceIn(0.0, 1.0)
-                val reflectance = DoubleArray(3) { DIELECTRIC_REFLECTANCE + (baseColor[it] - DIELECTRIC_REFLECTANCE) * metallic }
-                setHighlight(material, reflectance, pbr?.number("roughnessFactor") ?: 1.0)
+                material.setHighlight(Material.reflectance(baseColor, metallic), pbr?.number("roughnessFactor") ?: 1.0)
             }
         }
 
         // Colors in glTF are linear, and the app's colors (like those of textures) are sRGB.
-        material.diffuseColor = FloatArray(3) { linearToSrgb(baseColor[it]).toFloat() }
+        material.diffuseColor = FloatArray(3) { Material.linearToSrgb(baseColor[it]).toFloat() }
         material.opacity = baseColor[3].toFloat().coerceIn(0f, 1f)
         material.alphaMode = when (properties.string("alphaMode")) {
             "BLEND" -> Material.AlphaMode.BLEND
@@ -458,7 +455,7 @@ class GltfReader(private val data: ByteArray, private val resources: ModelResour
         if (properties.map("emissiveTexture") == null) {
             val strength = extensions?.map("KHR_materials_emissive_strength")?.number("emissiveStrength") ?: 1.0
             properties.numbers("emissiveFactor")?.takeIf { it.size == 3 }?.let { emissive ->
-                material.emissiveColor = FloatArray(3) { linearToSrgb((emissive[it] * strength).coerceIn(0.0, 1.0)).toFloat() }
+                material.emissiveColor = FloatArray(3) { Material.linearToSrgb((emissive[it] * strength).coerceIn(0.0, 1.0)).toFloat() }
             }
         }
         if (extensions?.map("KHR_materials_unlit") != null) {
@@ -723,10 +720,6 @@ class GltfReader(private val data: ByteArray, private val resources: ModelResour
         /** Extensions that compress meshes, without which they can't be read. */
         private val COMPRESSION_EXTENSIONS = setOf("KHR_draco_mesh_compression", "EXT_meshopt_compression", "KHR_meshopt_compression")
 
-        private const val DIELECTRIC_REFLECTANCE = 0.04
-        private const val DEFAULT_SPECULAR = 0.2f
-        private const val DEFAULT_SHININESS = 20f
-
         private fun readInteger(buffer: ByteBuffer, pos: Int, componentType: Int): Long {
             return when (componentType) {
                 BYTE -> buffer.get(pos).toLong()
@@ -735,27 +728,6 @@ class GltfReader(private val data: ByteArray, private val resources: ModelResour
                 UNSIGNED_SHORT -> buffer.getShort(pos).toLong() and 0xffff
                 else -> buffer.getInt(pos).toLong() and 0xffffffffL
             }
-        }
-
-        /**
-         * Sets the highlight of a material, to approximate a physically based one with the given
-         * reflectance (at normal incidence, in linear RGB) and roughness.
-         */
-        private fun setHighlight(material: Material, reflectance: DoubleArray, roughness: Double) {
-            val r = roughness.coerceIn(0.05, 1.0)
-            val shininess = (2 / r.pow(4) - 2).coerceIn(1.0, 256.0)
-            // A sharper highlight is brighter, since it reflects the same amount of light (as in normalized
-            // Blinn-Phong), and the highlights of rough materials fade away, since they're spread so widely
-            // that they'd only brighten the whole material. The highlight is added to colors that are sRGB,
-            // to which a small linear amount adds about the same amount.
-            val scale = (shininess + 8) / 8 * (1 - r * r)
-            material.specularColor = FloatArray(3) { (reflectance[it] * scale).coerceIn(0.0, 1.0).toFloat() }
-            material.shininess = shininess.toFloat()
-        }
-
-        private fun linearToSrgb(value: Double): Double {
-            val v = value.coerceIn(0.0, 1.0)
-            return if (v <= 0.0031308) v * 12.92 else 1.055 * v.pow(1 / 2.4) - 0.055
         }
 
         /** Decodes the percent-encoded characters (like "%20") of a URI. */

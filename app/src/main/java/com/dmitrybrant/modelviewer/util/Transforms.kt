@@ -75,6 +75,27 @@ object Transforms {
         return m
     }
 
+    /** The rotation of a matrix that has no scaling, as a unit quaternion (w, x, y, z). */
+    fun toQuaternion(m: DoubleArray): DoubleArray {
+        // Start from the largest component, which can't be zero.
+        val squares = doubleArrayOf(1 + m[0] + m[5] + m[10], 1 + m[0] - m[5] - m[10], 1 - m[0] + m[5] - m[10], 1 - m[0] - m[5] + m[10])
+        val largest = squares.indices.maxByOrNull { squares[it] } ?: 0
+        val s = 0.5 / sqrt(squares[largest])
+        val x = m[6] - m[9]
+        val y = m[8] - m[2]
+        val z = m[1] - m[4]
+        val xy = m[1] + m[4]
+        val xz = m[8] + m[2]
+        val yz = m[6] + m[9]
+        val q = when (largest) {
+            0 -> doubleArrayOf(squares[0], x, y, z)
+            1 -> doubleArrayOf(x, squares[1], xy, xz)
+            2 -> doubleArrayOf(y, xy, squares[2], yz)
+            else -> doubleArrayOf(z, xz, yz, squares[3])
+        }
+        return DoubleArray(4) { q[it] * s }
+    }
+
     fun multiply(a: DoubleArray, b: DoubleArray): DoubleArray {
         val result = DoubleArray(16)
         for (col in 0 until 4) {

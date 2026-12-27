@@ -1,5 +1,7 @@
 package com.dmitrybrant.modelviewer
 
+import kotlin.math.pow
+
 /*
 * Copyright 2026 Dmitry Brant. All rights reserved.
 *
@@ -44,6 +46,22 @@ class Material(val name: String = "") {
     /** With [AlphaMode.MASK], the alpha at or above which the material is shown. */
     var alphaCutoff = 0.5f
 
+    /**
+     * Sets the highlight to approximate that of a physically based material with the given
+     * reflectance (at normal incidence, in linear RGB) and roughness.
+     */
+    fun setHighlight(reflectance: DoubleArray, roughness: Double) {
+        val r = roughness.coerceIn(0.05, 1.0)
+        val exponent = (2 / r.pow(4) - 2).coerceIn(1.0, 256.0)
+        // A sharper highlight is brighter, since it reflects the same amount of light (as in normalized
+        // Blinn-Phong), and the highlights of rough materials fade away, since they're spread so widely
+        // that they'd only brighten the whole material. The highlight is added to colors that are sRGB,
+        // to which a small linear amount adds about the same amount.
+        val scale = (exponent + 8) / 8 * (1 - r * r)
+        specularColor = FloatArray(3) { (reflectance[it] * scale).coerceIn(0.0, 1.0).toFloat() }
+        shininess = exponent.toFloat()
+    }
+
     enum class AlphaMode {
         /** The material is blended if it's partly transparent (in its opacity or its texture). */
         AUTO,
@@ -59,6 +77,21 @@ class Material(val name: String = "") {
         const val LIGHTING_NONE = 0
         const val LIGHTING_DIFFUSE = 1
         const val LIGHTING_SPECULAR = 2
+
+        /** A moderate highlight, for materials whose highlight isn't known. */
+        const val DEFAULT_SPECULAR = 0.2f
+        const val DEFAULT_SHININESS = 20f
+        private const val DIELECTRIC_REFLECTANCE = 0.04
+
+        /** Reflectance of a material: metals reflect their own color, and others reflect about 4% of light, of all colors. */
+        fun reflectance(baseColor: DoubleArray, metallic: Double) =
+            DoubleArray(3) { DIELECTRIC_REFLECTANCE + (baseColor[it] - DIELECTRIC_REFLECTANCE) * metallic }
+
+        /** Converts a component of a linear color to that of an sRGB color. */
+        fun linearToSrgb(value: Double): Double {
+            val v = value.coerceIn(0.0, 1.0)
+            return if (v <= 0.0031308) v * 12.92 else 1.055 * v.pow(1 / 2.4) - 0.055
+        }
 
         /** Material for models whose colors come only from their vertex colors. */
         fun forVertexColors() = Material().apply {
