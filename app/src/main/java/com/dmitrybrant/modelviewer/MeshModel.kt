@@ -79,10 +79,6 @@ open class MeshModel : Model() {
     private var defaultMaterial: Material? = null
 
     override fun setup(boundSize: Float) {
-        if (GLES20.glIsProgram(glProgram)) {
-            GLES20.glDeleteProgram(glProgram)
-            glProgram = -1
-        }
         glProgram = if (hasMaterials) {
             compileProgram(R.raw.model_vertex_material, R.raw.model_fragment_material, arrayOf("a_Position", "a_Normal", "a_Color", "a_TexCoord"))
         } else {

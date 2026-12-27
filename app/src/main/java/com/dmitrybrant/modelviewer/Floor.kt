@@ -79,10 +79,6 @@ class Floor : Model() {
         normalBuffer!!.put(normals)
         normalBuffer!!.position(0)
 
-        if (GLES20.glIsProgram(glProgram)) {
-            GLES20.glDeleteProgram(glProgram)
-            glProgram = -1
-        }
         glProgram = compileProgram(R.raw.floor_vertex, R.raw.floor_fragment, arrayOf("a_Position", "a_Normal"))
         Matrix.setIdentityM(modelMatrix, 0)
     }

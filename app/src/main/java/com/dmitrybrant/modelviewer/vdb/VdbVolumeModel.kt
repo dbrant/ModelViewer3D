@@ -57,10 +57,6 @@ class VdbVolumeModel(private val volume: VolumeTexture, val gridName: String, va
     }
 
     override fun setup(boundSize: Float) {
-        if (GLES30.glIsProgram(glProgram)) {
-            GLES30.glDeleteProgram(glProgram)
-            glProgram = -1
-        }
         glProgram = compileProgram(R.raw.volume_vertex, R.raw.volume_fragment, arrayOf("a_Position"))
 
         // Reduce the resolution of a volume that's too large for the GPU.

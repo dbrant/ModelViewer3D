@@ -50,6 +50,11 @@ abstract class Model {
     protected var minY = Float.MAX_VALUE
     protected var minZ = Float.MAX_VALUE
 
+    /**
+     * Creates the model's GL objects. This is called whenever a new GL context is created, such as when
+     * entering or leaving VR mode. Any objects from before belonged to another context, and are already
+     * gone, so they must not be deleted: their IDs may now belong to something else in the new context.
+     */
     open fun setup(boundSize: Float) {
         initModelMatrix(boundSize)
     }

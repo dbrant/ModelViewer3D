@@ -52,10 +52,6 @@ class PlyModel(inputStream: InputStream) : MeshModel() {
 
     override fun setup(boundSize: Float) {
         if (isPointCloud) {
-            if (GLES20.glIsProgram(glProgram)) {
-                GLES20.glDeleteProgram(glProgram)
-                glProgram = -1
-            }
             glProgram = Util.compileProgram(R.raw.point_cloud_vertex, R.raw.point_cloud_fragment, arrayOf("a_Position", "a_Color"))
         } else {
             super.setup(boundSize)
