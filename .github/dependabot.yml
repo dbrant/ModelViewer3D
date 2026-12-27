@@ -5,6 +5,4 @@ updates:
       prefix: "Gradle"
     directory: "/" 
     schedule:
-      day: "sunday"
-      interval: "weekly"
-      time: "07:00"
+      interval: "monthly"
