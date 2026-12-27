@@ -10,7 +10,7 @@ def sdkDir = rootProject.file('third_party/cardboard')
 android {
     compileSdk = 37
     defaultConfig {
-        minSdk = 23
+        minSdk = 24
         consumerProguardFiles "$sdkDir/sdk/proguard-rules.pro", "$sdkDir/java_api/proguard-rules.pro"
         externalNativeBuild {
             cmake {
@@ -66,10 +66,10 @@ protobuf {
 }
 
 dependencies {
-    implementation 'androidx.appcompat:appcompat:1.8.0'
-    implementation 'com.google.android.material:material:1.14.0'
+    implementation libs.androidx.appcompat
+    implementation libs.material
     // Used by the SDK for scanning the QR codes of Cardboard viewers.
-    implementation 'com.google.android.gms:play-services-vision:20.1.3'
-    implementation 'com.google.protobuf:protobuf-javalite:4.37.1'
-    implementation 'org.jspecify:jspecify:1.0.1'
+    implementation libs.play.services.vision
+    implementation libs.protobuf.javalite
+    implementation libs.jspecify
 }
